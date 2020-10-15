@@ -1,37 +1,37 @@
 Here I'll walk through the concordance analysis for [Lee _et al._, (20XX)]() using the [Angiosperm353 baits](https://arborbiosci.com/genomics/targeted-sequencing/mybaits/mybaits-expert/mybaits-expert-angiosperms-353/). Parts of these analyses were adapted from [Miao Sun's blog](https://www.sunmiao.name/post/phypartspiecharts/) and [Matt Johnson's GitHub](https://github.com/mossmatters/MJPythonNotebooks/blob/master/PhyParts_PieCharts.ipynb)
 
 ## 0. Setting up and downloading data
-As always, I recommend compartmentalizing workflows in [`conda` environments](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html). I'll be using one called `phylo` ([Appendix 1]()), which contains all of the phylogenetic-related packages I need. 
+As always, I recommend compartmentalizing workflows in [`conda` environments](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html). I'll be using one called `phylo` ([Appendix 1](https://github.com/aaklee/DipsacalesHybSeq/wiki/Concordance-analysis/_edit#appendix-1-conda-environment-specifications)), which contains all of the phylogenetic-related packages I need. 
 
 ```bash
 (base) ➜  ~ $ conda activate phylo
-(phylo) ➜  ~ $ mkdir DipsacalesConcordance
-(phylo) ➜  ~ $ cd DipsacalesConcordance
+(phylo) ➜  ~ $ mkdir Concordance_analysis
+(phylo) ➜  ~ $ cd Concordance_analysis
 ```
 
-Now I'll download the [227 gene trees that Aaron built using RAxML](). For our final analysis I used gene trees with lowly supported nodes (ML bootstrap support < 33) collapsed into polytomies using DendroPy v4.4.0 ([Sukumaran and Holder, 2010](https://pubmed.ncbi.nlm.nih.gov/20421198/)) and the [ASTRAL-III](https://github.com/smirarab/ASTRAL) species tree topology that resulted from them. However, for transparency I'll show how to recreate the analysis from the raw gene trees.
+Now I'll download the [227 gene trees that Aaron built using RAxML] v8.2.12 ([Stamatakis, 2014](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3998144/)). For our final analysis I used gene trees with lowly supported nodes (ML bootstrap support < 33) collapsed into polytomies using DendroPy v4.4.0 ([Sukumaran and Holder, 2010](https://pubmed.ncbi.nlm.nih.gov/20421198/)) and the [ASTRAL-III](https://github.com/smirarab/ASTRAL) ([Zhang _et al._, 2018](https://doi.org/10.1186/s12859-018-2129-y)) species tree topology that resulted from them. However, for transparency I'll show how to recreate the analysis from the raw gene trees.
  
 ```bash
-(phylo) ➜  DipsacalesConcordance $ mv ~/Downloads/gene_trees.zip .
-(phylo) ➜  DipsacalesConcordance $ unzip gene_trees.zip
+(phylo) ➜  Concordance_analysis $ mv ~/Downloads/gene_trees.zip .
+(phylo) ➜  Concordance_analysis $ unzip gene_trees.zip
 ```
 
 ## 1. Building the species tree
 First, I'll collapse lowly supported nodes, as Aaron did, but this time using [`newick_utils`](https://github.com/tjunier/newick_utils) ([Junier and Zdobnov, 2010](https://pubmed.ncbi.nlm.nih.gov/20472542/)).
 
 ```bash
-(phylo) ➜  DipsacalesConcordance $ cat gene_trees/*.tre > Dipsacales-gene-trees.unrooted.trees
-(phylo) ➜  DipsacalesConcordance $ nw_ed Dipsacales-gene-trees.unrooted.trees 'i & b<=33' o > Dipsacales-gene-trees.BS33.unrooted.trees
+(phylo) ➜  Concordance_analysis $ cat gene_trees/*.tre > Dipsacales-gene-trees.unrooted.trees
+(phylo) ➜  Concordance_analysis $ nw_ed Dipsacales-gene-trees.unrooted.trees 'i & b<=33' o > Dipsacales-gene-trees.BS33.unrooted.trees
 ```
 
-It's important to remember that the ASTRAL is a tool for building *unrooted species trees using unrooted gene trees*, and so I've added the `unrooted` suffix, above, but we'll need rooted trees for the concordance analysis later. Now to build the species tree.
+It's important to remember that ASTRAL is a tool for building *unrooted species trees using unrooted gene trees*, and so I've added the `unrooted` suffix, above, but we'll **need rooted trees for the concordance analysis** later. Now to build the species tree.
 
 ```
-(phylo) ➜  DipsacalesConcordance $ java -jar ~/Dropbox/apps/ASTRAL/astral.5.7.3.jar -i Dipsacales-gene-trees.BS33.unrooted.trees -o Dipsacales-species-tree.BS33.unrooted.tre 2> astral.log
+(phylo) ➜  Concordance_analysis $ java -jar ~/Dropbox/apps/ASTRAL/astral.5.7.3.jar -i Dipsacales-gene-trees.BS33.unrooted.trees -o Dipsacales-species-tree.BS33.unrooted.tre 2> astral.log
 ```
 
 ## 2. Rerooting trees
-For a full walkthrough of all of the code to reroot trees, see my [Dipsacales-concordance-analysis Juptyer Notebook](https://nbviewer.jupyter.org/github/aaklee/DipsacalesHybSeq/blob/concordance/Notebooks/Dipsacales-concordance-analysis.ipynb). In short, I first rerooted the species tree with our successive outgroups, _Paracryphia alticola_ and _Ilex crenata_, using [`ete3`](http://etetoolkit.org)([Huerta-Cepas _et al._, 2016](https://academic.oup.com/mbe/article/33/6/1635/2579822)).
+For a full walkthrough of all of the code to reroot trees, see my [Dipsacales-concordance-analysis Juptyer Notebook](https://nbviewer.jupyter.org/github/aaklee/DipsacalesHybSeq/blob/concordance/Notebooks/Dipsacales-concordance-analysis.ipynb). In short, I first rerooted the species tree with our successive outgroups, _Paracryphia alticola_ and _Ilex crenata_, using [`ete3`](http://etetoolkit.org) ([Huerta-Cepas _et al._, 2016](https://academic.oup.com/mbe/article/33/6/1635/2579822)).
 
 ```python
 with open(working_dir / "Dipsacales-species-tree.BS33.rooted.topology.tre", "w+") as r:
@@ -88,9 +88,9 @@ with open(working_dir/"Dipsacales-gene-trees.BS33.rooted.trees", "a") as r:
 After rerooting all of the gene trees and species tree, we can do the PhyParts concordance analysis.
 
 ```bash
-(phylo) ➜  DipsacalesConcordance $ mkdir phyparts
-(phylo) ➜  DipsacalesConcordance $ cd phyparts
-(phylo) ➜  phyparts $ java -jar phyparts-0.0.1-SNAPSHOT-jar-with-dependencies.jar -a 1 -v -d ../Dipsacales-gene-trees.BS33.rooted.trees -m ../Dipsacales-species-tree.BS33.rooted.topology.tre)
+(phylo) ➜  Concordance_analysis $ mkdir phyparts
+(phylo) ➜  Concordance_analysis $ cd phyparts
+(phylo) ➜  phyparts $ java -jar phyparts-0.0.1-SNAPSHOT-jar-with-dependencies.jar -a 1 -v -d ../Dipsacales-gene-trees.BS33.rooted.trees -m ../Dipsacales-species-tree.BS33.rooted.topology.tre
 ```
 
 This should produce the same output as [here](https://github.com/aaklee/DipsacalesHybSeq/tree/concordance/Data/Concordance_analysis/phyparts). The files needed to do visualizations following Matt Johnson's [PhyParts PieCharts](https://github.com/mossmatters/MJPythonNotebooks/blob/master/PhyParts_PieCharts.ipynb) are
@@ -104,12 +104,14 @@ I won't go into the details of plotting because I copied Matt's code more-or-les
  
 
 ## References
-- Huerta-Cepas, J., F. Serra, P. Bork. (2016) **ETE 3: Reconstruction, Analysis, and Visualization of Phylogenomic Data**. Molecular Biology and Evolution, Volume 33, Issue 6, Pages 1635–1638
+- Huerta-Cepas, J., F. Serra, P. Bork. (2016) **ETE 3: Reconstruction, Analysis, and Visualization of Phylogenomic Data**. Molecular Biology and Evolution, Volume 33, Issue 6, Pages 1635–1638.
 - Johnson, M. G., L. Pokorny, S. Dodsworth, L. R. Botigué, R. S. Cowan, W. L. Eiserhardt, N. Epitawalage, et al. (2018) **A Universal Probe Set for Targeted Sequencing of 353 Nuclear Genes from Any Flowering Plant Designed Using k-Medoids Clustering**. Systematic Biology: 13.
-- Junier, T., and E. M. Zdobnov. (2010) **The Newick Utilities: High-throughput Phylogenetic tree Processing in the UNIX Shell**. Bioinformatics 26:1669-1670
-- Lee, Aaron K., I. S. Gilman, M. Srivastav, A. Lerner, M. J. Donoghue, W. L. Clement. (_Accepted_) **Reconstructing Dipsacales phylogeny using Angiosperms353: Issues and insights**. American Journal of Botany
-- Smith, S.A., Moore, M.J., Brown, J.W. et al. (2015) **Analysis of phylogenomic datasets reveals conflict, concordance, and gene duplications with examples from animals and plants.** BMC Evol Biol 15, 150. https://doi.org/10.1186/s12862-015-0423-0
+- Junier, T., and E. M. Zdobnov. (2010) **The Newick Utilities: High-throughput Phylogenetic tree Processing in the UNIX Shell**. Bioinformatics 26:1669-1670.
+- Lee, Aaron K., I. S. Gilman, M. Srivastav, A. Lerner, M. J. Donoghue, W. L. Clement. (_Accepted_) **Reconstructing Dipsacales phylogeny using Angiosperms353: Issues and insights**. American Journal of Botany.
+- Smith, S.A., Moore, M.J., Brown, J.W. et al. (2015) **Analysis of phylogenomic datasets reveals conflict, concordance, and gene duplications with examples from animals and plants.** BMC Evol Biol 15, 150.
+- Stamatakis, A. (2014) **RAxML version 8: a tool for phylogenetic analysis and post-analysis of large phylogenies**. Bioinformatics 30: 1312–1313.
 - Sukumaran, J., and M. T. Holder. (2010) **DendroPy: a Python library for phylogenetic computing**. Bioinformatics 26: 1569–1571.
+- Zhang, Chao, Maryam Rabiee, Erfan Sayyari, and Siavash Mirarab. (2018) **ASTRAL-III: Polynomial Time Species Tree Reconstruction from Partially Resolved Gene Trees.** BMC Bioinformatics 19 (S6): 153.
 
 ## Appendix 1: `conda` environment specifications
 ```bash
