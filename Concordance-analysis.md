@@ -98,10 +98,10 @@ This should produce the same output as [here](https://github.com/aaklee/Dipsacal
 - `out.hist`
 - `out.node.key`
 
-I won't go into the details of plotting because I copied Matt's code more-or-less verbatim and a link to the Jupyter notebook can be found above.
+I won't go into the details of plotting because I copied Matt's code more-or-less verbatim and a link to the Jupyter Notebook can be found above.
 
-## 4. The _Heptacodium_ and _Zabelia_ problems
-
+## 4. _Heptacodium_ and _Zabelia_ alternative placements
+Concordance analysis does not assess the magnitude of disparity between a given gene tree and the species tree topology, and it is possible that alternative topologies do not significantly violate the placement of individual taxa, such as _Heptacodium_ as sister to the Caprifolieae. For example, if any member of Caprifolieae crosses the bipartition (Caprifolioideae | everything else), that gene tree would not be congruent with the species tree at that node, even if _Heptacodium_ remained sister to the remaining members of Caprifolieae. I address this in detail in the [final portion of the concordance analysis Jupyter Notebook](https://nbviewer.jupyter.org/github/aaklee/DipsacalesHybSeq/blob/concordance/Notebooks/Dipsacales-concordance-analysis.ipynb#Heptacodium-alternate-placement).  
 
 ## References
 - Huerta-Cepas, J., F. Serra, P. Bork. (2016) **ETE 3: Reconstruction, Analysis, and Visualization of Phylogenomic Data**. Molecular Biology and Evolution, Volume 33, Issue 6, Pages 1635–1638.
