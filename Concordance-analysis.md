@@ -1,7 +1,7 @@
 Here I'll walk through the concordance analysis for [Lee _et al._, (20XX)]() using the [Angiosperm353 baits](https://arborbiosci.com/genomics/targeted-sequencing/mybaits/mybaits-expert/mybaits-expert-angiosperms-353/). Parts of these analyses were adapted from [Miao Sun's blog](https://www.sunmiao.name/post/phypartspiecharts/) and [Matt Johnson's GitHub](https://github.com/mossmatters/MJPythonNotebooks/blob/master/PhyParts_PieCharts.ipynb)
 
 ## 0. Setting up and downloading data
-As always, I recommend compartmentalizing workflows in [`conda` environments](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html). I'll be using one called `phylo` ([Appendix 1](https://github.com/aaklee/DipsacalesHybSeq/wiki/Concordance-analysis/_edit#appendix-1-conda-environment-specifications)), which contains all of the phylogenetic-related packages I need. 
+As always, I recommend compartmentalizing workflows in [`conda` environments](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html). I'll be using one called `phylo` ([Appendix 1](https://github.com/aaklee/DipsacalesHybSeq/wiki/Concordance-analysis#appendix-1-conda-environment-specifications)), which contains all of the phylogenetic-related packages I need. 
 
 ```bash
 (base) ➜  ~ $ conda activate phylo
@@ -101,7 +101,7 @@ This should produce the same output as [here](https://github.com/aaklee/Dipsacal
 I won't go into the details of plotting because I copied Matt's code more-or-less verbatim and a link to the Jupyter notebook can be found above.
 
 ## 4. The _Heptacodium_ and _Zabelia_ problems
- 
+
 
 ## References
 - Huerta-Cepas, J., F. Serra, P. Bork. (2016) **ETE 3: Reconstruction, Analysis, and Visualization of Phylogenomic Data**. Molecular Biology and Evolution, Volume 33, Issue 6, Pages 1635–1638.
