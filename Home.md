@@ -1,6 +1,6 @@
 # Welcome to the DipsacalesHybSeq wiki!
 
-Here, we walk through the **nuclear tree inference** and **gene tree concordance** analyses. You can navigate to these by using the tabs to the right.
+Here, we walk through the [**nuclear tree inference**](https://github.com/aaklee/DipsacalesHybSeq/wiki/Nuclear-tree-inference) and [**gene tree concordance**](https://github.com/aaklee/DipsacalesHybSeq/wiki/Concordance-analysis) analyses. You can navigate to these by using the tabs to the right.
 
 Dipscales hybrid-sequencing project using targeted enrichment of 353 low-copy nuclear loci in the [Angiosperms353 bait kit](https://arborbiosci.com/genomics/targeted-sequencing/mybaits/mybaits-expert/mybaits-expert-angiosperms-353/) designed by [Johnson _et al._ (2019)](https://academic.oup.com/sysbio/article/68/4/594/5237557). All work in this repository is associated with 
 
