@@ -67,3 +67,4 @@ with -loglik 1453.5148972129834
 
 Again, we had to dig into the list of `net2` networks to find a compatible topology. The most likely networks are shown below.
 
+<img src="https://github.com/aaklee/DipsacalesHybSeq/blob/38cfd8f0bd16d28beb85c31e9f234bd85b24a60a/Figures/SNAQ/Appendix_S2.png" width="500">
