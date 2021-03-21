@@ -83,10 +83,14 @@ Usage 2:
 This is an additional step, but I also collapsed gene tree nodes below 33% bootstrap support. This has been pretty useful for the coalescent ASTRAL analysis because it does not take into account bootstrap support, and those relationships are poorly supported and can be contentious, essentially contributing poor information to the species tree inference. This script runs over a text file that is just a list of paths to trees (coming from `missing_loci.py [] -b`). This will produce three files: `exon_collapsed33.gene.tre`, `supercontig_collapsed33.gene.tre`, and `supercontig-exon_collapsed33.gene.tre`.
 
 Usage:
-`tree_inference_set.py [alignment directory] [tree directory] [datatype]`\n
-OR\n
-`missing_loci.py -sa [supercontig/exon+flanking region alignments] -st [supercontig/exon+flanking region trees] -ea [exon alignments] -et [exon trees] -b`\n
-THEN\n
+`tree_inference_set.py [alignment directory] [tree directory] [datatype]`
+
+OR
+
+`missing_loci.py -sa [supercontig/exon+flanking region alignments] -st [supercontig/exon+flanking region trees] -ea [exon alignments] -et [exon trees] -b`
+
+THEN
+
 `collapse_nodes.py [list of trees] 33`
 
 # 11. Species tree inference
