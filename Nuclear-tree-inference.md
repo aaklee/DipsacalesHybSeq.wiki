@@ -68,7 +68,7 @@ Usage:
 This will be the last gene tree inference step. I, again, use RAxML, but feel free to use whichever algorithm you'd like! If using my `raxml.sh` script, please remember again to change the FILES variable!
 
 Usage:
-`raxml.sh`
+modify `raxml.sh`
 
 # 9. Compile alignment datasets
 To do the actual species tree inference analyses, you need to combine the alignments and trees into exon-only, flanking region-only, and exon+flanking region datasets. (Usage 1) The `tree_inference_set.py` script will take alignments and concatenate/partition them, and it will take trees and put them into one file. This will also produce text files that are just lists of which files were concatenated/put together. These will prepare the data for concatenated maximum likelihood and multispecies coalescent analyses. (Usage 2) You can also use `missing_loci.py` to fill in the blanks between data partitions to take a complete picture of loci recovered. If many exon loci were filtered out, then exon+flanking trees and alignments will be used to fill in for those in that analysis (and vice versa).
