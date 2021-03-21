@@ -1,11 +1,11 @@
-Here, I will walk you through data cleaning and nuclear tree inference for Dipsacales loci targeted using the Angiosperms353 probe set. Before we begin, the raw hyb-seq data (available on NCBI through BioProject XXX) was assembled using HybPiper, following Matt Johnson's tutorials to [run HybPiper](https://github.com/mossmatters/HybPiper/wiki/Tutorial), [assess paralogs](https://github.com/mossmatters/HybPiper/wiki/Paralogs), and [obtain flanking regions](https://github.com/mossmatters/HybPiper/wiki/Introns). This data cleaning pipeline is modeled after the data cleaning used in Yang and Smith (2014), and aims to retain as much information per locus while reducing the number of spurious sequences by using a tree-based, rather than sequence-based, approach.
+Here, I will walk you through data cleaning and nuclear tree inference for Dipsacales loci targeted using the Angiosperms353 probe set. Before we begin, the raw hyb-seq data (available on NCBI through BioProject XXX) was assembled using HybPiper, following Matt Johnson's tutorials to [run HybPiper](https://github.com/mossmatters/HybPiper/wiki/Tutorial), [assess paralogs](https://github.com/mossmatters/HybPiper/wiki/Paralogs), and [obtain flanking regions](https://github.com/mossmatters/HybPiper/wiki/Introns). This data cleaning pipeline is modeled after the data cleaning used in Yang and Smith (2014), and aims to retain as much information per locus while reducing the number of spurious sequences by using a tree-based, rather than sequence-based, approach. We use a couple of interchangeable terminologies, the latter of which make it easier to process data straight out from HybPiper: exon-only = dna ; exon+flanking = supercontig.
 
-# Requirements (will update with version numbers)
-- PASTA
-- RAxML
-- ASTRAL-III
-- Phyutility
-- AMAS
+# Requirements
+- PASTA version 1.8.5
+- RAxML version 8.2.12
+- Phyutility version 2.2.6
+- ASTRAL-III version 5.7.3
+- TreeShrink version 1.3.8b
 - in your conda environment:
    - [SeqIO](https://anaconda.org/anaconda/biopython)
    - [DendroPy](https://anaconda.org/bioconda/dendropy)
@@ -38,10 +38,16 @@ Usage:
 Use your fast tree inference program of choice. I used RAxML, but you're welcome to use IQTree or any other option. I have a batch script that will generate gene tree jobs for all alignments - just change the directory in the FILES variable.
 
 Usage:
-`raxml.sh`
+modify `raxml.sh`
 
 # 5. Trim spuriously long tips from trees/alignments
-Here, after visually assessing branch lengths, I make a judgement call and set a cutoff branch length for branches that seem to be abnormally long. Here, I also diverge a little bit from Yang and Smith (2014) in that I do not consider branch lengths relative to sister branches, only if their absolute length is spuriously long. I used a cutoff of 0.45 substitutions per site (again, based on looking through gene trees).
+Here, I diverge a little bit from Yang and Smith (2014) in that I do not consider branch lengths relative to sister branches, only if their absolute length is spuriously long. Test a set of relaxed and conservative "-b" cutoffs, which can tune how sensitively tree diameter changes when pruning long branches. [See the TreeShrink repo for more detail](https://github.com/uym2/TreeShrink)
+
+Usage:
+`setup_treeshrink.py [path to locus alignments] [path to gene trees] [output directory]`
+`python TreeShrink-1.3.8b/run_treeshrink.py -i [input directory] -t input.tre -a input.fasta -f -b 0.1 2> log`
+
+You can also use an absolute branch length cutoff to prune tips using `trim_long_tips.py`.
 
 Usage:
 `trim_long_tips.py -t [tree directory] -a [cleaned alignment directory] -c 0.45`
@@ -65,16 +71,22 @@ Usage:
 `raxml.sh`
 
 # 9. Compile alignment datasets
-To do the actual species tree inference analyses, you need to combine the alignments and trees into exon-only, flanking region-only, and exon+flanking region datasets. The `missing_loci.py` script will take alignments and concatenate/partition them, and it will take trees and put them into one file. This will also produce text files that are just lists of which files were concatenated/put together. These will prepare the data for concatenated maximum likelihood and multispecies coalescent analyses.
+To do the actual species tree inference analyses, you need to combine the alignments and trees into exon-only, flanking region-only, and exon+flanking region datasets. (Usage 1) The `tree_inference_set.py` script will take alignments and concatenate/partition them, and it will take trees and put them into one file. This will also produce text files that are just lists of which files were concatenated/put together. These will prepare the data for concatenated maximum likelihood and multispecies coalescent analyses. (Usage 2) You can also use `missing_loci.py` to fill in the blanks between data partitions to take a complete picture of loci recovered. If many exon loci were filtered out, then exon+flanking trees and alignments will be used to fill in for those in that analysis (and vice versa).
 
-Usage:
+Usage 1:
+`tree_inference_set.py [alignment directory] [tree directory] [datatype]`
+
+Usage 2:
 `missing_loci.py -sa [supercontig/exon+flanking region alignments] -st [supercontig/exon+flanking region trees] -ea [exon alignments] -et [exon trees]`
 
 # 10a. Collapse gene tree nodes
 This is an additional step, but I also collapsed gene tree nodes below 33% bootstrap support. This has been pretty useful for the coalescent ASTRAL analysis because it does not take into account bootstrap support, and those relationships are poorly supported and can be contentious, essentially contributing poor information to the species tree inference. This script runs over a text file that is just a list of paths to trees (coming from `missing_loci.py [] -b`). This will produce three files: `exon_collapsed33.gene.tre`, `supercontig_collapsed33.gene.tre`, and `supercontig-exon_collapsed33.gene.tre`.
 
 Usage:
+`tree_inference_set.py [alignment directory] [tree directory] [datatype]`
+OR
 `missing_loci.py -sa [supercontig/exon+flanking region alignments] -st [supercontig/exon+flanking region trees] -ea [exon alignments] -et [exon trees] -b`
+THEN
 `collapse_nodes.py [list of trees] 33`
 
 # 11. Species tree inference
