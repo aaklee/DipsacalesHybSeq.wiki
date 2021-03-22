@@ -1,4 +1,4 @@
-Here I'll walk through the concordance analysis for [Lee _et al._, (20XX)]() using the [Angiosperm353 baits](https://arborbiosci.com/genomics/targeted-sequencing/mybaits/mybaits-expert/mybaits-expert-angiosperms-353/). Parts of these analyses were adapted from [Miao Sun's blog](https://www.sunmiao.name/post/phypartspiecharts/) and [Matt Johnson's GitHub](https://github.com/mossmatters/MJPythonNotebooks/blob/master/PhyParts_PieCharts.ipynb)
+Here I'll walk through the concordance analysis for [Lee and Gilman _et al._, (2021)]() using the [Angiosperm353 baits](https://arborbiosci.com/genomics/targeted-sequencing/mybaits/mybaits-expert/mybaits-expert-angiosperms-353/). Parts of these analyses were adapted from [Miao Sun's blog](https://www.sunmiao.name/post/phypartspiecharts/) and [Matt Johnson's GitHub](https://github.com/mossmatters/MJPythonNotebooks/blob/master/PhyParts_PieCharts.ipynb)
 
 ## 0. Setting up and downloading data
 As always, I recommend compartmentalizing workflows in [`conda` environments](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html). I'll be using one called `phylo` ([Appendix 1](https://github.com/aaklee/DipsacalesHybSeq/wiki/Concordance-analysis#appendix-1-conda-environment-specifications)), which contains all of the phylogenetic-related packages I need. 
@@ -9,88 +9,32 @@ As always, I recommend compartmentalizing workflows in [`conda` environments](ht
 (phylo) ➜  ~ $ cd Concordance_analysis
 ```
 
-Now I'll download the [227 gene trees that Aaron built using RAxML] v8.2.12 ([Stamatakis, 2014](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3998144/)). For our final analysis I used gene trees with lowly supported nodes (ML bootstrap support < 33) collapsed into polytomies using DendroPy v4.4.0 ([Sukumaran and Holder, 2010](https://pubmed.ncbi.nlm.nih.gov/20421198/)) and the [ASTRAL-III](https://github.com/smirarab/ASTRAL) ([Zhang _et al._, 2018](https://doi.org/10.1186/s12859-018-2129-y)) species tree topology that resulted from them. However, for transparency I'll show how to recreate the analysis from the raw gene trees.
- 
-```bash
-(phylo) ➜  Concordance_analysis $ mv ~/Downloads/gene_trees.zip .
-(phylo) ➜  Concordance_analysis $ unzip gene_trees.zip
-```
+The gene trees that Aaron built using RAxML v8.2.12 ([Stamatakis, 2014](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3998144/)) are available [here](https://github.com/aaklee/DipsacalesHybSeq/tree/concordance/Data/Concordance_analysis/Trees). For our final analysis I used gene trees with lowly supported nodes (ML bootstrap support < 33) collapsed into polytomies using DendroPy v4.4.0 ([Sukumaran and Holder, 2010](https://pubmed.ncbi.nlm.nih.gov/20421198/)) and the [ASTRAL-III](https://github.com/smirarab/ASTRAL) ([Zhang _et al._, 2018](https://doi.org/10.1186/s12859-018-2129-y)) species tree topologies that resulted from them. 
 
-## 1. Building the species tree
-First, I'll collapse lowly supported nodes, as Aaron did, but this time using [`newick_utils`](https://github.com/tjunier/newick_utils) ([Junier and Zdobnov, 2010](https://pubmed.ncbi.nlm.nih.gov/20472542/)).
-
-```bash
-(phylo) ➜  Concordance_analysis $ cat gene_trees/*.tre > Dipsacales-gene-trees.unrooted.trees
-(phylo) ➜  Concordance_analysis $ nw_ed Dipsacales-gene-trees.unrooted.trees 'i & b<=33' o > Dipsacales-gene-trees.BS33.unrooted.trees
-```
-
-It's important to remember that ASTRAL is a tool for building *unrooted species trees using unrooted gene trees*, and so I've added the `unrooted` suffix, above, but we'll **need rooted trees for the concordance analysis** later. Now to build the species tree.
-
-```
-(phylo) ➜  Concordance_analysis $ java -jar ~/Dropbox/apps/ASTRAL/astral.5.7.3.jar -i Dipsacales-gene-trees.BS33.unrooted.trees -o Dipsacales-species-tree.BS33.unrooted.tre 2> astral.log
-```
-
-## 2. Rerooting trees
-For a full walkthrough of all of the code to reroot trees, see my [Dipsacales-concordance-analysis Juptyer Notebook](https://nbviewer.jupyter.org/github/aaklee/DipsacalesHybSeq/blob/concordance/Notebooks/Dipsacales-concordance-analysis.ipynb). In short, I first rerooted the species tree with our successive outgroups, _Paracryphia alticola_ and _Ilex crenata_, using [`ete3`](http://etetoolkit.org) ([Huerta-Cepas _et al._, 2016](https://academic.oup.com/mbe/article/33/6/1635/2579822)).
+## 1. Rerooting trees
+The gene trees noted above are already rooted appropriately, but I'll give an example of how to root them properly using Python. For a full walkthrough of all of the code, see the [Dipsacales-concordance-analysis Juptyer Notebook](https://nbviewer.jupyter.org/github/aaklee/DipsacalesHybSeq/blob/concordance/Notebooks/Dipsacales-concordance-analysis.ipynb). In short, we first rerooted the species tree with our successive outgroups, _Paracryphia alticola_ and _Ilex crenata_, using [`ete3`](http://etetoolkit.org) ([Huerta-Cepas _et al._, 2016](https://academic.oup.com/mbe/article/33/6/1635/2579822)).
 
 ```python
-with open(working_dir / "Dipsacales-species-tree.BS33.rooted.topology.tre", "w+") as r:
+with open("supercontig_collapsed33.rooted.new", "w+") as r:
     with open(unrooted_sptree_path, "r") as s:
         sptree = Tree(s.readline())
     sptree.set_outgroup("Ilex_crenata")
     r.write(sptree.write(format=9))
 ```
 
-because [PhyParts](https://bitbucket.org/blackrim/phyparts/src/master/) ([Smith _et al._, 2015](https://bmcevolbiol.biomedcentral.com/articles/10.1186/s12862-015-0423-0)) takes only a species tree *topology* as input, I removed all branch annotations by using `format=9` when writing to `Dipsacales-species-tree.BS33.rooted.topology.tre`.
+because [PhyParts](https://bitbucket.org/blackrim/phyparts/src/master/) ([Smith _et al._, 2015](https://bmcevolbiol.biomedcentral.com/articles/10.1186/s12862-015-0423-0)) takes only a species tree *topology* as input, I removed all branch annotations by using `format=9` when writing to `supercontig_collapsed33.rooted.new`.
 
-Next, I rerooted each gene tree in a similar way, but it was slightly more complicated because most gene trees contain a unique set of taxa and some may not contain either of our outgroups. I proceeded by rooting all trees preferentially with _Ilex_, because it is the most distant outgroup, and then by _Paracryphia_ in all those trees that did not contain _Ilex_. I set aside the trees that contained neither (9/227), and rooted them all individually.
-
-```python
-with open(working_dir/"Dipsacales-gene-trees.BS33.rooted.trees", "w+") as r:
-    rooted = []
-    problems = []
-    with open(genetreespath, "r") as g:
-        for line in g.readlines():
-            genetree = Tree(line)
-            if "Ilex_crenata" in genetree.get_leaf_names():
-                genetree.set_outgroup("Ilex_crenata")
-                rooted.append(genetree.write()+"\n")
-            elif "Paracryphia_alticola" in genetree.get_leaf_names():
-                genetree.set_outgroup("Paracryphia_alticola")
-                rooted.append(genetree.write()+"\n")
-            else:
-                problems.append(genetree)
-    r.writelines(rooted)
-print("{} gene trees were easily rooted".format(len(rooted)))
-print("{} gene trees will need to be manually rooted".format(len(problems)))
-```
-```
->>> 218 gene trees were easily rooted
->>> 9 gene trees will need to be manually rooted
-```
-
-Manually rerooting the gene trees based on the species tree and/or previous Dipsacales hypotheses was done again using the `set_outgroup` method, and the nine rooted trees were appended to `Dipsacales-gene-trees.BS33.rooted.trees`.
-
-```python
-fixed = []
-genetree = problems[0]
-genetree.set_outgroup("Viburnum_vernicosum")
-fixed.append(genetree.write()+"\n")
-...
-genetree = problems[8]
-genetree.set_outgroup("Lonicera_xylosteum")
-fixed.append(genetree.write()+"\n")
-with open(working_dir/"Dipsacales-gene-trees.BS33.rooted.trees", "a") as r:
-    r.writelines(fixed)
-```
+Next, I rerooted each gene tree in a similar way, but it was slightly more complicated because most gene trees contain a unique set of taxa and some may not contain either of our outgroups. I proceeded by rooting all trees preferentially with _Ilex_, because it is the most distant outgroup, and then by _Paracryphia_ in all those trees that did not contain _Ilex_. I set aside the trees that contained neither, and rooted them all individually.
 
 ## 3. Concordance analysis
-After rerooting all of the gene trees and species tree, we can do the PhyParts concordance analysis.
+After rerooting all of the gene trees and species tree, we can do the PhyParts concordance analysis. In all of the analyses to follow, `dna` and `supercontig` refer to exon-only and exon+flanking region datasets. 
 
 ```bash
-(phylo) ➜  Concordance_analysis $ mkdir phyparts
-(phylo) ➜  Concordance_analysis $ cd phyparts
-(phylo) ➜  phyparts $ java -jar phyparts-0.0.1-SNAPSHOT-jar-with-dependencies.jar -a 1 -v -d ../Dipsacales-gene-trees.BS33.rooted.trees -m ../Dipsacales-species-tree.BS33.rooted.topology.tre
+(phylo) ➜  ~ $ mkdir -p phyparts/Supercontig phyparts/Exon-only
+(phylo) ➜  ~ $ cd phyparts/Supercontig
+(phylo) ➜  Supercontig $ java -jar ~/Dropbox/apps/phyparts/target/phyparts-0.0.1-SNAPSHOT-jar-with-dependencies.jar -a 1 -v -d ../../Trees/supercontig.genetrees.rooted.trees -m ../../Trees/supercontig_collapsed33.rooted.new
+(phylo) ➜  ~ $ cd ../Exon-only
+(phylo) ➜  Exon-only $ (phylo) ➜  Exon-only $ java -jar ~/Dropbox/apps/phyparts/target/phyparts-0.0.1-SNAPSHOT-jar-with-dependencies.jar -a 1 -v -d ../../Trees/dna.genetrees.rooted.trees -m ../../Trees/dna_collapsed33.rooted.new
 ```
 
 This should produce the same output as [here](https://github.com/aaklee/DipsacalesHybSeq/tree/concordance/Data/Concordance_analysis/phyparts). The files needed to do visualizations following Matt Johnson's [PhyParts PieCharts](https://github.com/mossmatters/MJPythonNotebooks/blob/master/PhyParts_PieCharts.ipynb) are
@@ -99,11 +43,6 @@ This should produce the same output as [here](https://github.com/aaklee/Dipsacal
 - `out.node.key`
 
 I won't go into the details of plotting because I copied Matt's code more-or-less verbatim and a link to the Jupyter Notebook can be found above.
-
-## 4. _Heptacodium_ and _Zabelia_ alternative placements
-Concordance analysis does not assess the magnitude of disparity between a given gene tree and the species tree topology, and it is possible that alternative topologies do not significantly violate the placement of individual taxa, such as _Heptacodium_ as sister to the Caprifolieae. For example, if any member of Caprifolieae crosses the bipartition (Caprifolioideae | everything else), that gene tree would not be congruent with the species tree at that node, even if _Heptacodium_ remained sister to the remaining members of Caprifolieae. I address this in detail in the [final portion of the concordance analysis Jupyter Notebook](https://nbviewer.jupyter.org/github/aaklee/DipsacalesHybSeq/blob/concordance/Notebooks/Dipsacales-concordance-analysis.ipynb#Heptacodium-and-Zabelia-alternative-placements), but I'll briefly describe the process for _Heptacodium_ here.
-
-First, I extracted all gene trees that contained _Heptacodium_, at least one member of Caprifolieae, and at least one member of Linnina. Next, I counted all gene trees where _Heptacodium_ was exclusively sister to a group of Caprifolieae or Linnina taxa, and those that were ambiguous or showed other relationships. A similar exercise was conducted for _Zabelia_ relative to the rest of Linnina, and for the major Caprifolieae relationships. However, there were not enough gene trees with all members of the Caprifolieae where _Lonicera_ was monophyletic to draw any conclusions.
 
 ## References
 - Huerta-Cepas, J., F. Serra, P. Bork. (2016) **ETE 3: Reconstruction, Analysis, and Visualization of Phylogenomic Data**. Molecular Biology and Evolution, Volume 33, Issue 6, Pages 1635–1638.
